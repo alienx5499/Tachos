@@ -1,0 +1,13 @@
+{
+  "hypothesis": "Rendering the first screen on the server lowers p75 LCP",
+  "flag": "ssr_first_screen",
+  "environment_key": "replace-with-the-client-side-environment-key",
+  "environment_label": "production",
+  "control": "control",
+  "variants": ["control", "ssr"],
+  "weights": [50, 50],
+  "min_per_arm": 280,
+  "start_at": "2026-11-26T03:30:00Z",
+  "stop_at": "2026-11-29T09:00:00Z",
+  "guardrail_p75_regression_ms": 500
+}

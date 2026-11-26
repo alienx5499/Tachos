@@ -1,0 +1,19 @@
+# Flagsmith's official MCP server (the `mcp/` folder of github.com/Flagsmith/flagsmith), same release as the API.
+# Include it from compose.yml, or run it next to the stack:
+#   docker compose -f compose.yml -f compose.mcp.yml up -d flagsmith-mcp
+# It holds no key. Each MCP client sends its own `Authorization: Api-Key <organisation key>` header,
+# which the server forwards unchanged to Flagsmith, so permissions stay with that key.
+services:
+  flagsmith-mcp:
+    # Tag v2.294.0 (commit f5927db), pinned by digest.
+    image: flagsmith/flagsmith-mcp:2.294.0@sha256:74970b02061cdb9debb942e60f2915451335b7f69f4adc02e45b2550a486a76b
+    restart: unless-stopped
+    environment:
+      TRANSPORT: http
+      # Inside the Compose network the API is `flagsmith:8000`.
+      FLAGSMITH_API_URL: http://flagsmith:8000
+      MCP_SERVER_URL: http://127.0.0.1:${MCP_PORT:-8001}
+    # Agents on this machine only: the MCP server can change flags.
+    ports:
+      - 127.0.0.1:${MCP_PORT:-8001}:8000
+    # The image ships its own HEALTHCHECK on GET /health. No depends_on, so this file also works via `include:`.

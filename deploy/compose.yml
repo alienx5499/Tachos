@@ -1,0 +1,186 @@
+# Self-hosted Flagsmith (Postgres warehouse mode) + the Tachos guard.
+# `./install.sh` writes .env with fresh secrets and starts this. By hand: copy .env.example to .env and change every secret.
+#
+# Profiles. Services without one always run: that set is the production stack (edge + guard, no simulator).
+#   (none) or --profile production   Flagsmith, Postgres, the public edge and the guard
+#   --profile demo                   adds simulated traffic and the loadtest guard (see demo.sh)
+#   --profile loadtest               adds only the loadtest guard
+#   --profile mcp                    adds the MCP server
+name: tachos
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/flagsmith
+  USE_POSTGRES_FOR_ANALYTICS: 'true'
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: ${FLAGSMITH_HOSTS:-*}
+  FLAGSMITH_DOMAIN: ${FLAGSMITH_DOMAIN:-localhost:8000}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+  WAREHOUSE_CREDENTIALS_SECRET: ${WAREHOUSE_CREDENTIALS_SECRET}
+  PREVENT_SIGNUP: ${PREVENT_SIGNUP:-false}
+  TASK_RUN_METHOD: TASK_PROCESSOR
+  PROMETHEUS_ENABLED: 'true'
+  EXPERIMENTATION_ENABLED: 'true'
+  # One cached environment document per minute instead of a query per flag request.
+  CACHE_ENVIRONMENT_DOCUMENT_SECONDS: '60'
+
+x-flagsmith-image: &flagsmith-image docker.flagsmith.com/flagsmith/flagsmith:2.294.0
+
+volumes:
+  pgdata:
+
+services:
+  postgres:
+    image: postgres:15.5-alpine
+    restart: unless-stopped
+    # JIT makes Flagsmith's short SDK queries slow (Flagsmith issue #9132).
+    command: [postgres, -c, jit=off]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: flagsmith
+      TACHOS_READER_PASSWORD: ${TACHOS_READER_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./reader-role.sh:/docker-entrypoint-initdb.d/10-reader-role.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -d flagsmith -U postgres']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 20s
+
+  migrate-db:
+    image: *flagsmith-image
+    command: [migrate]
+    environment: *flagsmith-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flagsmith:
+    image: *flagsmith-image
+    restart: unless-stopped
+    command: [serve]
+    environment: *flagsmith-env
+    # Dashboard and admin API: this machine only. The public goes through `edge`.
+    ports:
+      - 127.0.0.1:${FLAGSMITH_PORT:-8000}:8000
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  # The only public door: SDK flags, identities, flag analytics and experiment events.
+  edge:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - ${EDGE_PORT:-8088}:8080
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/health || exit 1']
+      interval: 5s
+      timeout: 2s
+      retries: 10
+    depends_on:
+      flagsmith:
+        condition: service_healthy
+
+  flagsmith-task-processor:
+    image: *flagsmith-image
+    restart: unless-stopped
+    command: [run-task-processor]
+    environment: *flagsmith-env
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  # The event table exists only after migrations, so the read grant runs after them.
+  grant-reader:
+    image: postgres:15.5-alpine
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    command: >
+      psql -h postgres -U postgres -d flagsmith -v ON_ERROR_STOP=1
+      -c "GRANT SELECT ON experimentation_sdkexperimentationevent TO tachos_reader"
+    depends_on:
+      migrate-db:
+        condition: service_completed_successfully
+
+  # No healthcheck: the image is distroless (no shell), so install.sh polls /healthz from outside.
+  guard:
+    build:
+      context: ..
+      dockerfile: guard/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://tachos_reader:${TACHOS_READER_PASSWORD}@postgres:5432/flagsmith
+      PLAN_PATH: /plan/tachos.plan.json
+      HEALTH_WEBHOOK_URL: ${HEALTH_WEBHOOK_URL:-}
+      PUBLIC_RESULTS_URL: ${PUBLIC_RESULTS_URL:-http://localhost:8080/}
+      REFRESH_SECONDS: ${REFRESH_SECONDS:-60}
+      RUST_LOG: info
+    volumes:
+      - ${PLAN_FILE:-./tachos.plan.json}:/plan/tachos.plan.json:ro
+    ports:
+      - ${GUARD_PORT:-8080}:8080
+    depends_on:
+      grant-reader:
+        condition: service_completed_successfully
+
+  # Optional: a second guard watching the separate `loadtest` environment (simulated traffic only).
+  # `demo.sh` runs loadtest/setup.mjs first, then `docker compose --profile loadtest up -d guard-loadtest`.
+  # No healthcheck: the image is distroless (no shell), so install.sh polls /healthz from outside.
+  guard-loadtest:
+    profiles: [loadtest, demo]
+    build:
+      context: ..
+      dockerfile: guard/Dockerfile
+    restart: unless-stopped
+    # HEALTH_WEBHOOK_URL comes from this private file written by loadtest/setup.mjs.
+    env_file:
+      - path: ./.loadtest.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://tachos_reader:${TACHOS_READER_PASSWORD}@postgres:5432/flagsmith
+      PLAN_PATH: /plan/tachos.plan.json
+      PUBLIC_RESULTS_URL: http://localhost:${LOADTEST_GUARD_PORT:-8081}/
+      REFRESH_SECONDS: '15'
+      RUST_LOG: info
+    volumes:
+      - ./tachos.plan.loadtest.json:/plan/tachos.plan.json:ro
+    ports:
+      - ${LOADTEST_GUARD_PORT:-8081}:8080
+    depends_on:
+      grant-reader:
+        condition: service_completed_successfully
+
+  # One-shot simulated visits to the `loadtest` environment, sent through the public edge like a browser would.
+  # Needs tachos.plan.loadtest.json from loadtest/setup.mjs (demo.sh runs it first).
+  simulator:
+    profiles: [demo]
+    image: node:24-alpine
+    restart: 'no'
+    working_dir: /sim
+    volumes:
+      - ./loadtest:/sim/loadtest:ro
+      - ./tachos.plan.loadtest.json:/sim/plan.json:ro
+    entrypoint:
+      - sh
+      - -c
+      - >
+        exec node loadtest/simulate.mjs --api http://edge:8080
+        --env-key "$$(node -p 'require("/sim/plan.json").environment_key')"
+        --visitors "${SIM_VISITORS:-400}" --slow-ms "${SIM_SLOW_MS:-800}"
+    depends_on:
+      edge:
+        condition: service_healthy
+
+  # Flagsmith's MCP server, defined in compose.mcp.yml. Agents on this machine only.
+  flagsmith-mcp:
+    profiles: [mcp]
+    extends:
+      file: compose.mcp.yml
+      service: flagsmith-mcp
+    depends_on:
+      flagsmith:
+        condition: service_healthy
