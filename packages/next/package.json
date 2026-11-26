@@ -1,0 +1,10 @@
+{
+  "name": "tachos-next",
+  "version": "0.1.0",
+  "description": "Assign the Flagsmith experiment variant in Next.js middleware, so the first view renders the right version with no flag fetch in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "types": "./src/index.ts",
+  "scripts": { "test": "vitest run", "typecheck": "tsc -p ." },
+  "dependencies": { "tachos": "workspace:*" }
+}

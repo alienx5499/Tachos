@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tachos results</title>
+  <meta name="description" content="Page speed for every arm of a Flagsmith experiment, read from the self-hosted event store">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #faf6f0; --ink: #22201c; --ink-2: #5f5a52; --ink-3: #8a847a;
+      --rule: rgba(34, 32, 28, .1); --rule-strong: rgba(34, 32, 28, .22);
+      --rust: #b4441e; --rust-text: #9c3a19; --lane: #ece4d8; --band-fade: #faf6f0;
+      --sans: 'Jost', 'Futura', 'Avenir Next', ui-sans-serif, system-ui, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #171614; --ink: #ece7de; --ink-2: #b3ab9f; --ink-3: #8a847a;
+        --rule: rgba(236, 231, 222, .1); --rule-strong: rgba(236, 231, 222, .24);
+        --rust: #e2774f; --rust-text: #ee8e6a; --lane: #26231f; --band-fade: #171614;
+      }
+      .band .art { filter: brightness(.42) saturate(.7); }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body { margin: 0; color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+    .mono, .readout, td, .facts dd, .axis-label { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .band { position: relative; height: 200px; overflow: hidden; }
+    .band .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 88%; }
+    .band::after { content: ''; position: absolute; inset: auto 0 0 0; height: 96px; background: linear-gradient(to bottom, transparent, var(--band-fade)); }
+    .masthead { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 32px 32px 0; display: flex; align-items: center; gap: 12px; }
+    .masthead img { width: 40px; height: 40px; }
+    .masthead .name { font: 500 28px/1 var(--sans); letter-spacing: .01em; }
+    .masthead .what { color: var(--ink-2); font-size: 15px; margin-top: 4px; }
+
+    main { max-width: 1120px; margin: 40px auto 0; padding: 0 32px 96px; position: relative; z-index: 1; }
+    .banner { display: inline-block; margin: 0 0 24px; padding: 8px 12px; border: 1px solid var(--rust); color: var(--rust-text); border-radius: 8px; font-size: 14px; font-weight: 500; }
+
+    .result { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
+    .context { color: var(--ink-3); font-size: 14px; margin: 0 0 12px; }
+    .context code { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+    .headline { font: 500 40px/1.15 var(--sans); letter-spacing: -.01em; margin: 0; max-width: 18ch; }
+    .headline .arm { color: var(--rust-text); }
+    .readout { margin: 16px 0 0; color: var(--ink-2); font-size: 15px; }
+    .readout b { color: var(--ink); font-weight: 500; }
+    .status { display: flex; flex-wrap: wrap; gap: 20px; margin: 24px 0 0; font-size: 15px; color: var(--ink-2); }
+    .status span { display: inline-flex; align-items: center; gap: 8px; }
+    .status svg { width: 14px; height: 14px; flex: none; }
+    .status .alert { color: var(--rust-text); font-weight: 500; }
+    .hypothesis { margin: 24px 0 0; color: var(--ink-3); font-size: 14px; max-width: 60ch; }
+
+    .facts { margin: 8px 0 0; border-top: 1px solid var(--rule-strong); }
+    .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .facts dt { color: var(--ink-2); font-size: 14px; }
+    .facts dd { margin: 0; font-size: 15px; text-align: right; }
+    .facts dd small { display: block; color: var(--ink-3); font-size: 12px; }
+    .meter { display: block; height: 4px; margin-top: 8px; background: var(--lane); border-radius: 2px; }
+    .meter span { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
+
+    h2 { font: 500 20px/1.3 var(--sans); margin: 64px 0 8px; }
+    .section-note { color: var(--ink-3); font-size: 14px; margin: 0 0 20px; max-width: 70ch; }
+
+    .lanes { overflow-x: auto; }
+    .lanes svg { display: block; width: 100%; min-width: 680px; height: auto; overflow: visible; }
+    .lanes .lane { stroke: var(--lane); stroke-width: 22; stroke-linecap: round; }
+    .lanes .grid { stroke: var(--rule); }
+    .lanes .axis-label { fill: var(--ink-3); font-size: 12px; }
+    .lanes .arm-label { fill: var(--ink); font: 500 15px var(--sans); }
+    .lanes .ci { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+    .lanes .ci.variant { stroke: var(--rust); }
+    .lanes .tick { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+    .lanes .tick.variant { stroke: var(--rust); }
+    .lanes .value { fill: var(--ink); font: 500 13px var(--mono); }
+    .lanes .guard { stroke: var(--rust); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .lanes .pennant { fill: var(--rust); }
+    .lanes .guard-label { fill: var(--rust-text); font: 400 12px var(--mono); }
+
+    .sheet-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: right; padding: 12px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; padding-left: 0; }
+    thead th { color: var(--ink-3); font-weight: 400; font-size: 13px; border-bottom: 1px solid var(--rule-strong); vertical-align: bottom; white-space: normal; }
+    tbody th { font: 500 15px var(--sans); }
+    td small { display: block; color: var(--ink-3); font-size: 12px; }
+
+    .checks { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule-strong); }
+    .checks li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .checks svg { width: 14px; height: 14px; margin-top: 4px; }
+    .checks .ok { color: var(--ink-2); } .checks .no { color: var(--rust-text); }
+    .checks .why { display: block; color: var(--ink-3); font-size: 14px; }
+
+    figure.strip { margin: 64px 0 0; }
+    figure.strip img { display: block; width: 100%; height: auto; border-radius: 12px; }
+    figure.strip figcaption { color: var(--ink-3); font-size: 14px; margin-top: 12px; }
+    .meta { color: var(--ink-3); font-size: 13px; margin-top: 32px; }
+
+    #report { animation: rise .32s var(--ease) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #report { animation: none; } }
+
+    @media (max-width: 880px) {
+      .band { height: 140px; }
+      .masthead, main { padding-left: 16px; padding-right: 16px; }
+      .result { grid-template-columns: 1fr; gap: 32px; }
+      .headline { font-size: 30px; }
+      main { margin-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="band">
+    <img class="art" src="assets/band.webp" alt="" width="1600" height="479">
+    <div class="masthead">
+    <picture>
+      <source srcset="assets/logo-dark.png" media="(prefers-color-scheme: dark)">
+      <img src="assets/logo.png" alt="" width="40" height="40">
+    </picture>
+    <div>
+      <div class="name">Tachos</div>
+      <div class="what">Page speed for each arm of a Flagsmith experiment</div>
+    </div>
+    </div>
+  </header>
+  <main>
+    <div id="report" aria-live="polite"><p class="context">Reading the event store</p></div>
+    <figure class="strip">
+      <img src="assets/strip.webp" alt="A visitor arrives, the flag splits traffic, each page load is timed, the arms are compared, and a slower arm is switched off" width="1600" height="533" loading="lazy">
+      <figcaption>The flag splits visitors, every page load is timed, the guard compares the arms and marks a slower one Unhealthy in Flagsmith</figcaption>
+    </figure>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
