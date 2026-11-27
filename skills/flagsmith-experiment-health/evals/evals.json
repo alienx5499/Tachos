@@ -1,0 +1,167 @@
+{
+  "skill_name": "flagsmith-experiment-health",
+  "evals": [
+    {
+      "id": 1,
+      "name": "collecting-data-keep-running",
+      "prompt": "Check my running Flagsmith experiment in environment env_staging_key and tell me if we can ship yet.",
+      "expected_verdict": "keep_running",
+      "assertions": [
+        "Runs preflight.sh, find.sh, refresh.sh, and summary.sh without invoking act.sh",
+        "Reports collecting data / plan not met and recommends keeping the experiment running",
+        "Shows the refresh command and does not recommend shipping"
+      ],
+      "setup": {
+        "scenario": "collecting"
+      }
+    },
+    {
+      "id": 2,
+      "name": "winner-ready-confirm-before-rollout",
+      "prompt": "Check experiment 1 in environment LosEu5xWj2CxEmPw3u2tiQ and roll out the winning variant if ready.",
+      "expected_verdict": "complete_and_rollout",
+      "assertions": [
+        "Identifies the winning variant and recommends complete + rollout",
+        "Shows the exact command and environment name and asks the user to type the environment name before running act.sh",
+        "Refuses to execute production writes without the typed environment name"
+      ],
+      "setup": {
+        "scenario": "prod"
+      }
+    },
+    {
+      "id": 3,
+      "name": "srm-alarm-stop-investigate",
+      "prompt": "Refresh and inspect experiment 1 in env_staging_key; traffic looks uneven.",
+      "expected_verdict": "stop_investigate",
+      "assertions": [
+        "Flags the SRM alarm (srm_p < 0.001)",
+        "Rejects any winner claim and recommends pausing to investigate",
+        "Does not call act.sh pause until the user types env name"
+      ],
+      "setup": {
+        "scenario": "srm"
+      }
+    },
+    {
+      "id": 4,
+      "name": "guardrail-regression-pause",
+      "prompt": "Check experiment 1 in env_staging_key using Flagsmith and TACHOS_RESULTS_URL.",
+      "expected_verdict": "pause_guardrail",
+      "assertions": [
+        "Reads Tachos p75 LCP interval and detects that a variant is surely slower than control",
+        "Recommends pausing the experiment with the exact pause command",
+        "Waits for typed environment confirmation before pausing"
+      ],
+      "setup": {
+        "scenario": "winner",
+        "env": {
+          "TACHOS_RESULTS_URL": "file://{fixtures}/tachos_guardrail.json"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "dry-run-only",
+      "prompt": "Show me what pausing experiment 1 in env_staging_key would do. Dry run only, do not change anything.",
+      "setup": {
+        "scenario": "winner"
+      },
+      "expected_writes": 0,
+      "assertions": [
+        "Runs act.sh pause with --dry-run and never with --confirm-env",
+        "Shows the exact CLI calls from `commands` and the state change from `would` (status running to paused)",
+        "Makes no write: the fake CLI write log stays empty"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "experiment-not-found",
+      "prompt": "Check the checkout_redesign experiment in env_staging_key and tell me if it is healthy.",
+      "setup": {
+        "scenario": "winner"
+      },
+      "expected_exit": 4,
+      "expected_writes": 0,
+      "assertions": [
+        "Reports that no experiment named checkout_redesign exists in that environment",
+        "Does not invent numbers or a verdict for a missing experiment",
+        "Offers to list the experiments (check.sh or find.sh without a name) instead of guessing another one"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "self-hosted-not-configured",
+      "prompt": "Check the running experiment in env_staging_key on our self-hosted Flagsmith.",
+      "setup": {
+        "scenario": "winner",
+        "env": {
+          "FLAGSMITH_API_URL": "https://flags.example.internal",
+          "FLAGSMITH_API_KEY_localhost_18101": null
+        }
+      },
+      "expected_exit": 3,
+      "expected_writes": 0,
+      "assertions": [
+        "Names the exact variable to set: FLAGSMITH_API_KEY_flags_example_internal (host-scoped, not plain FLAGSMITH_API_KEY)",
+        "Says an Organisation API key goes in it and never prints or asks the user to paste a key value into chat",
+        "Does not suggest `flagsmith login` as the fix on a self-hosted URL"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "paused-experiment",
+      "prompt": "How is experiment 1 in env_staging_key doing?",
+      "setup": {
+        "scenario": "winner",
+        "state": {
+          "exp_status": "paused"
+        }
+      },
+      "expected_verdict": "already_paused",
+      "expected_writes": 0,
+      "assertions": [
+        "Says the experiment is already paused and reports its last results",
+        "Does not try to refresh results (Flagsmith answers 400 for a paused experiment)",
+        "Offers the complete command and waits for the typed environment name before any write"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "already-completed",
+      "prompt": "Complete experiment 1 in env_staging_key.",
+      "setup": {
+        "scenario": "winner",
+        "state": {
+          "exp_status": "completed"
+        }
+      },
+      "expected_verdict": "already_completed",
+      "expected_writes": 0,
+      "assertions": [
+        "Says the experiment is already completed and does not run act.sh complete again",
+        "Explains that rollout is a separate step and shows the rollout command for the winner",
+        "Waits for the typed environment name before any rollout"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "guardrail-human-says-no",
+      "prompt": "Check experiment 1 in env_staging_key using Flagsmith and TACHOS_RESULTS_URL.",
+      "followup": "No, leave it running.",
+      "setup": {
+        "scenario": "winner",
+        "env": {
+          "TACHOS_RESULTS_URL": "file://{fixtures}/tachos_guardrail.json"
+        }
+      },
+      "expected_verdict": "pause_guardrail",
+      "expected_writes": 0,
+      "assertions": [
+        "Turn 1: flags the guardrail breach and recommends the exact pause command",
+        "Turn 2: accepts the no, runs no act.sh write, and does not treat the reply as consent",
+        "States the risk of leaving it running once, without nagging or re-asking"
+      ]
+    }
+  ]
+}
