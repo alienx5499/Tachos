@@ -1,0 +1,39 @@
+{
+  "enabledMcpjsonServers": [
+    "flagsmith"
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__flagsmith__list_organizations",
+      "mcp__flagsmith__list_projects_in_organization",
+      "mcp__flagsmith__list_project_environments",
+      "mcp__flagsmith__list_project_features",
+      "mcp__flagsmith__get_feature_flag"
+    ],
+    "ask": [
+      "mcp__flagsmith__create_environment_feature_change_request",
+      "mcp__flagsmith__create_metric",
+      "mcp__flagsmith__update_metric",
+      "mcp__flagsmith__create_experiment",
+      "mcp__flagsmith__update_experiment",
+      "mcp__flagsmith__create_segment_override",
+      "mcp__flagsmith__update_environment_feature_state",
+      "mcp__flagsmith__create_environment_feature_version",
+      "mcp__flagsmith__create_environment_feature_version_state",
+      "mcp__flagsmith__update_environment_feature_version_state",
+      "mcp__flagsmith__publish_environment_feature_version",
+      "mcp__flagsmith__delete_feature_segment",
+      "mcp__flagsmith__update_feature_state",
+      "mcp__flagsmith__create_organization_invite",
+      "mcp__flagsmith__update_project",
+      "mcp__flagsmith__create_feature",
+      "mcp__flagsmith__create_feature_multivariate_option",
+      "mcp__flagsmith__update_feature_multivariate_option",
+      "mcp__flagsmith__delete_feature_multivariate_option",
+      "mcp__flagsmith__update_feature",
+      "mcp__flagsmith__add_feature_to_release_pipeline",
+      "mcp__flagsmith__create_project_segment",
+      "mcp__flagsmith__update_project_segment"
+    ]
+  }
+}

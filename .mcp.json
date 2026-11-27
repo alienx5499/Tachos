@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "flagsmith": {
+      "type": "http",
+      "url": "${FLAGSMITH_MCP_URL:-http://127.0.0.1:18102/mcp}",
+      "headers": {
+        "Authorization": "Api-Key ${FLAGSMITH_API_KEY_localhost_18101}"
+      }
+    }
+  }
+}
