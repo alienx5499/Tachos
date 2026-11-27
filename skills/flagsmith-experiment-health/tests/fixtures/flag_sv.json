@@ -1,0 +1,16 @@
+{
+  "feature": {
+    "id": 12,
+    "name": "sv_visualizer_load",
+    "type": "MULTIVARIATE",
+    "initial_value": "lazy",
+    "multivariate_options": [
+      { "id": 45, "key": "eager", "string_value": "eager", "default_percentage_allocation": 50.0 }
+    ]
+  },
+  "enabled": true,
+  "feature_state_value": "lazy",
+  "multivariate_feature_state_values": [
+    { "id": 101, "multivariate_feature_option": 45, "percentage_allocation": 50.0 }
+  ]
+}

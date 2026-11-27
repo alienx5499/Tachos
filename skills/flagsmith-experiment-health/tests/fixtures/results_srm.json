@@ -1,0 +1,42 @@
+{
+  "results": {
+    "as_of": "2026-11-27T06:36:00Z",
+    "last_error_at": null,
+    "refresh_requested_at": "2026-11-27T06:36:00Z",
+    "is_final": false,
+    "payload": {
+      "srm_p_value": 0.00012,
+      "quarantined_identities": 14,
+      "metrics": [
+        {
+          "metric_name": "Page engagement",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "expected_direction": "increase",
+          "variants": [
+            {
+              "variant_key": "lazy",
+              "exposures": 700,
+              "conversions": 140,
+              "mean": 0.2,
+              "lift": null,
+              "ci_low": null,
+              "ci_high": null,
+              "chance_to_win": null
+            },
+            {
+              "variant_key": "eager",
+              "exposures": 300,
+              "conversions": 90,
+              "mean": 0.3,
+              "lift": 0.5,
+              "ci_low": 0.15,
+              "ci_high": 0.85,
+              "chance_to_win": 0.98
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

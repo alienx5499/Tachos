@@ -1,0 +1,12 @@
+{
+  "feature": "sv_visualizer_load",
+  "type": "multivariate",
+  "enabled": true,
+  "value": "lazy",
+  "segment_overrides": 0,
+  "identity_overrides": 0,
+  "variants": [
+    { "id": 45, "value": "eager", "weight": 50, "key": "eager" },
+    { "id": 44, "value": "lazy", "weight": 50, "key": "lazy" }
+  ]
+}

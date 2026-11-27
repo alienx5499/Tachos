@@ -1,0 +1,7 @@
+{
+  "id": 2,
+  "name": "staging",
+  "api_key": "env_staging_key",
+  "minimum_change_request_approvals": null,
+  "use_v2_feature_versioning": true
+}

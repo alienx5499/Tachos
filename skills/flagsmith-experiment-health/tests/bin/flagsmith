@@ -1,0 +1,336 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Fake flagsmith CLI shim for offline tests. Never used in production.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FIX="$ROOT/fixtures"
+SCENARIO="${FAKE_SCENARIO:-winner}"
+STATE_FILE="${FAKE_FLAGSMITH_STATE:-}"
+LOG_FILE="${FAKE_FLAGSMITH_LOG:-}"
+
+log_write() {
+  if [ -n "$LOG_FILE" ]; then
+    printf '%s\n' "$*" >> "$LOG_FILE"
+  fi
+}
+
+if [ "${1:-}" = "--version" ]; then
+  echo "flagsmith version ${FAKE_CLI_VERSION:-2.0.0}"
+  exit 0
+fi
+
+# Strip global flags we accept without changing behavior
+args=()
+jq_expr=""
+method="GET"
+has_yes=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --json|--no-input) shift ;;
+    --yes) has_yes=1; shift ;;
+    --jq) jq_expr="${2:-}"; shift 2 ;;
+    -e|--environment|-p|--project|--api-url) shift 2 ;;
+    -X|--method) method="${2:-GET}"; shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+
+cmd="${args[0]:-}"
+sub="${args[1]:-}"
+
+run_py_filter() {
+  local json_file="$1"
+  python3 - "$json_file" "$jq_expr" "$SCENARIO" "$STATE_FILE" <<'PY'
+import json, sys, os
+
+file_path, jq_expr, scenario, state_file = sys.argv[1:5]
+with open(file_path, "r") as f:
+    raw = f.read()
+
+# Non-JSON HTML trap passes straight through even if --jq was requested
+stripped = raw.lstrip()
+if stripped.startswith("<"):
+    sys.stdout.write(raw)
+    sys.exit(0)
+
+data = json.loads(raw)
+
+def variants(feat):
+    out = []
+    for v in feat.get("multivariate_options") or []:
+        val = v.get("string_value")
+        if val is None:
+            val = v.get("integer_value")
+        if val is None:
+            val = v.get("boolean_value")
+        out.append({"id": v.get("id"), "key": v.get("key"), "value": val, "weight": v.get("default_percentage_allocation")})
+    return out
+
+# Apply dynamic state updates from writes/refreshes
+state = {}
+if state_file and os.path.exists(state_file):
+    with open(state_file) as sf:
+        state = json.load(sf)
+
+if "results" in data and isinstance(data["results"], dict) and state.get("refreshed"):
+    data["results"]["as_of"] = "2026-11-27T06:45:00Z"
+if "exposures" in data and isinstance(data["exposures"], dict) and state.get("exp_refreshed"):
+    data["exposures"]["as_of"] = "2026-11-27T06:45:00Z"
+if "status" in data and state.get("exp_status"):
+    data["status"] = state["exp_status"]
+if "results" in data and isinstance(data["results"], list) and state.get("exp_status"):
+    for item in data["results"]:
+        item["status"] = state["exp_status"]
+if "multivariate_feature_state_values" in data and state.get("rollout_weight"):
+    for mv in data["multivariate_feature_state_values"]:
+        mv["percentage_allocation"] = state["rollout_weight"]
+
+if not jq_expr:
+    print(json.dumps(data, separators=(",", ":")))
+    sys.exit(0)
+
+# Emulate the exact projections used by skill scripts without requiring jq binary
+if jq_expr == "length":
+    print(len(data))
+elif jq_expr == '.results.as_of // ""':
+    print(json.dumps((data.get("results") or {}).get("as_of") or ""))
+elif jq_expr == '.exposures.as_of // ""':
+    print(json.dumps((data.get("exposures") or {}).get("as_of") or ""))
+elif "image_tag" in jq_expr and "experimentation_enabled" in jq_expr:
+    print(json.dumps({"image_tag": data.get("image_tag"), "experimentation_enabled": data.get("experimentation_enabled")}, separators=(",", ":")))
+elif "minimum_change_request_approvals" in jq_expr:
+    print(json.dumps({
+        "name": data.get("name"),
+        "api_key": data.get("api_key"),
+        "minimum_change_request_approvals": data.get("minimum_change_request_approvals"),
+    }, separators=(",", ":")))
+elif "multivariate_options" in jq_expr and isinstance(data.get("results"), list):
+    out = []
+    for e in data["results"]:
+        feat = e.get("feature") or {}
+        vars_out = variants(feat)
+        out.append({
+            "id": e.get("id"),
+            "name": e.get("name"),
+            "status": e.get("status"),
+            "started_at": e.get("started_at"),
+            "ended_at": e.get("ended_at"),
+            "flag": feat.get("name"),
+            "feature_id": feat.get("id"),
+            "control_value": feat.get("initial_value"),
+            "variants": vars_out,
+        })
+    print(json.dumps(out, separators=(",", ":")))
+elif "multivariate_options" in jq_expr and "feature" in data:
+    feat = data.get("feature") or {}
+    vars_out = variants(feat)
+    out = {
+        "id": data.get("id"),
+        "name": data.get("name"),
+        "status": data.get("status"),
+        "started_at": data.get("started_at"),
+        "ended_at": data.get("ended_at"),
+        "feature": {"name": feat.get("name"), "initial_value": feat.get("initial_value"), "variants": vars_out},
+        "metrics": [{"id": m.get("id"), "metric": m.get("metric"), "metric_name": m.get("metric_name"), "aggregation": m.get("aggregation"), "direction": m.get("direction"), "expected_direction": m.get("expected_direction")} for m in (data.get("metrics") or [])],
+    }
+    print(json.dumps(out, separators=(",", ":")))
+elif "srm_p_value" in jq_expr:
+    res = data.get("results")
+    if res is None:
+        print(json.dumps({"results": None}, separators=(",", ":")))
+    else:
+        p = res.get("payload") or {}
+        metrics_out = p.get("metrics") or []
+        out = {
+            "results": {
+                "as_of": res.get("as_of"),
+                "is_final": res.get("is_final"),
+                "last_error_at": res.get("last_error_at"),
+                "srm_p_value": p.get("srm_p_value"),
+                "quarantined_identities": p.get("quarantined_identities") if p.get("quarantined_identities") is not None else p.get("quarantined_count", 0),
+                "metrics": metrics_out,
+            }
+        }
+        print(json.dumps(out, separators=(",", ":")))
+elif ".exposures" in jq_expr:
+    exp = data.get("exposures")
+    if exp is None:
+        print(json.dumps({"exposures": None}, separators=(",", ":")))
+    else:
+        p = exp.get("payload") or {}
+        print(json.dumps({
+            "exposures": {
+                "as_of": exp.get("as_of"),
+                "quarantined_identities": p.get("quarantined_identities", 0),
+                "variants": p.get("variants") or [],
+            }
+        }, separators=(",", ":")))
+else:
+    print(json.dumps(data, separators=(",", ":")))
+PY
+}
+
+update_state() {
+  local key="$1" val="$2"
+  [ -n "$STATE_FILE" ] || return 0
+  python3 - "$STATE_FILE" "$key" "$val" <<'PY'
+import json, sys, os
+sf, k, v = sys.argv[1:4]
+d = {}
+if os.path.exists(sf):
+    with open(sf) as f:
+        d = json.load(f)
+if v == "true":
+    v = True
+elif v.isdigit():
+    v = int(v)
+d[k] = v
+with open(sf, "w") as f:
+    json.dump(d, f)
+PY
+}
+
+case "$cmd" in
+  auth)
+    if [ "$sub" = "status" ]; then
+      echo '{"authenticated":true,"source":"env","organisations":[{"id":1,"name":"SortVision"}]}'
+      exit 0
+    fi
+    ;;
+  flag)
+    # Mirrors `flagsmith flag get/update --json`: {feature, enabled, value, variants:[{key, weight}]}
+    if [ "$sub" = "update" ]; then
+      if [ "$has_yes" -ne 1 ]; then
+        echo "Error: confirmation required; pass --yes in non-interactive mode" >&2
+        exit 2
+      fi
+      log_write "flag update ${args[*]:2}"
+      winner_key="$(printf '%s\n' "${args[@]}" | grep -oE '^[A-Za-z0-9_-]+=100$' | head -n 1 | cut -d= -f1 || true)"
+      # A control rollout sets every variant to 0; mark it so `flag get` shows all weights at 0.
+      if [ -z "$winner_key" ] && printf '%s\n' "${args[@]}" | grep -qE '=0$'; then winner_key="__control__"; fi
+      update_state rollout_winner "${winner_key:-}"
+    fi
+    if [ "$sub" = "get" ] || [ "$sub" = "update" ]; then
+      python3 - "$FIX/flag_cli.json" "$STATE_FILE" <<'PYF'
+import json, os, sys
+d = json.load(open(sys.argv[1]))
+st = json.load(open(sys.argv[2])) if sys.argv[2] and os.path.exists(sys.argv[2]) else {}
+w = st.get("rollout_winner")
+if w:
+    d["enabled"] = True
+    for v in d["variants"]:
+        v["weight"] = 100 if v["key"] == w else 0
+print(json.dumps(d))
+PYF
+      exit 0
+    fi
+    ;;
+  feature)
+    if [ "$sub" = "get" ]; then
+      python3 -c "import json; d=json.load(open('$FIX/flag_sv.json'))['feature']; print(json.dumps(d))"
+      exit 0
+    fi
+    ;;
+  api)
+    path="${sub#/}"
+    if [ "$SCENARIO" = "html200" ]; then
+      cat "$FIX/html_200.html"
+      exit 0
+    fi
+    case "$path" in
+      version/)
+        echo '{"image_tag":"2.294.0","experimentation_enabled":true}'
+        exit 0
+        ;;
+      api/v1/organisations/)
+        echo '[{"id":1,"name":"SortVision"}]'
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/results/refresh/)
+        log_write "$method $path"
+        if [ "$SCENARIO" = "throttle429" ]; then
+          echo "Error: HTTP 429: Request was throttled. Expected available in 287 seconds." >&2
+          exit 1
+        fi
+        if [ -n "$STATE_FILE" ] && grep -qE '"exp_status": "(paused|completed)"' "$STATE_FILE" 2>/dev/null; then
+          echo "Error: HTTP 400: Experiment is not running." >&2
+          exit 1
+        fi
+        if [ "$SCENARIO" = "before_start" ]; then
+          echo "Error: HTTP 400: Experiment has not started yet." >&2
+          exit 1
+        fi
+        update_state refreshed true
+        echo '{"detail":"Refresh queued"}'
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/exposures/refresh/)
+        log_write "$method $path"
+        if [ "$SCENARIO" = "throttle429" ]; then
+          echo "Error: HTTP 429: Request was throttled. Expected available in 287 seconds." >&2
+          exit 1
+        fi
+        update_state exp_refreshed true
+        echo '{"detail":"Refresh queued"}'
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/results/)
+        case "$SCENARIO" in
+          collecting) run_py_filter "$FIX/results_collecting.json" ;;
+          srm) run_py_filter "$FIX/results_srm.json" ;;
+          guardrail) run_py_filter "$FIX/results_guardrail.json" ;;
+          null_results) echo '{"results":null}' ;;
+          real2294) run_py_filter "$FIX/results_real_2294.json" ;;
+          *) run_py_filter "$FIX/results_winner.json" ;;
+        esac
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/exposures/)
+        run_py_filter "$FIX/exposures.json"
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/pause/)
+        log_write "$method $path"
+        update_state exp_status paused
+        echo '{"status":"paused"}'
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/complete/)
+        log_write "$method $path"
+        update_state exp_status completed
+        echo '{"status":"completed"}'
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/*/)
+        tmp_detail="$(mktemp)"
+        python3 - "$FIX/$( [ "$SCENARIO" = "nokey" ] && echo experiments_nokey.json || echo experiments_running.json )" > "$tmp_detail" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))["results"][0]
+print(json.dumps(d))
+PY
+        run_py_filter "$tmp_detail"
+        rm -f "$tmp_detail"
+        exit 0
+        ;;
+      api/v1/environments/*/experiments/)
+        if [ "$SCENARIO" = "nokey" ]; then
+          run_py_filter "$FIX/experiments_nokey.json"
+        else
+          run_py_filter "$FIX/experiments_running.json"
+        fi
+        exit 0
+        ;;
+      api/v1/environments/*/)
+        if [ "$SCENARIO" = "prod" ]; then
+          run_py_filter "$FIX/env_prod.json"
+        else
+          run_py_filter "$FIX/env_staging.json"
+        fi
+        exit 0
+        ;;
+    esac
+    ;;
+esac
+
+echo "Error: unhandled fake flagsmith command: $*" >&2
+exit 1

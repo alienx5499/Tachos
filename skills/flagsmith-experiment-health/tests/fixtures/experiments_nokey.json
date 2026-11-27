@@ -1,0 +1,35 @@
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 2,
+      "name": "Checkout button copy",
+      "hypothesis": "Shorter label raises conversion",
+      "status": "running",
+      "created_at": "2026-11-26T10:00:00Z",
+      "updated_at": "2026-11-27T06:00:00Z",
+      "started_at": "2026-11-26T10:05:00Z",
+      "ended_at": null,
+      "feature": {
+        "id": 18,
+        "name": "checkout_cta",
+        "type": "MULTIVARIATE",
+        "initial_value": "control",
+        "multivariate_options": [
+          {
+            "id": 61,
+            "key": null,
+            "type": "unicode",
+            "string_value": "buy_now",
+            "integer_value": null,
+            "boolean_value": null,
+            "default_percentage_allocation": 50.0
+          }
+        ]
+      },
+      "metrics": []
+    }
+  ]
+}

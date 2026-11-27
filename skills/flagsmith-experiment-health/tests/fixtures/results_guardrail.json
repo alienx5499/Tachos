@@ -1,0 +1,42 @@
+{
+  "results": {
+    "as_of": "2026-11-27T06:37:00Z",
+    "last_error_at": null,
+    "refresh_requested_at": "2026-11-27T06:37:00Z",
+    "is_final": false,
+    "payload": {
+      "srm_p_value": 0.55,
+      "quarantined_identities": 0,
+      "metrics": [
+        {
+          "metric_name": "LCP ms",
+          "aggregation": "mean",
+          "direction": "down",
+          "expected_direction": "not_increase",
+          "variants": [
+            {
+              "variant_key": "lazy",
+              "exposures": 600,
+              "conversions": 600,
+              "mean": 2100.0,
+              "lift": null,
+              "ci_low": null,
+              "ci_high": null,
+              "chance_to_win": null
+            },
+            {
+              "variant_key": "eager",
+              "exposures": 595,
+              "conversions": 595,
+              "mean": 2700.0,
+              "lift": 0.286,
+              "ci_low": 0.12,
+              "ci_high": 0.45,
+              "chance_to_win": 0.01
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

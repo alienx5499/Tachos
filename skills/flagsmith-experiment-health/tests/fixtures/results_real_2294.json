@@ -1,0 +1,53 @@
+{
+  "results": {
+    "as_of": "2026-11-27T06:58:10.718370Z",
+    "is_final": false,
+    "last_error_at": null,
+    "refresh_requested_at": "2026-11-27T06:58:10.605274Z",
+    "payload": {
+      "metrics": [
+        {
+          "variants": {
+            "lazy": {
+              "n": 1154,
+              "sum": 2515690.0,
+              "sum_squares": 8828585527.555555
+            },
+            "eager": {
+              "n": 1046,
+              "sum": 2592565.333333333,
+              "sum_squares": 9620959590.222221
+            }
+          },
+          "inference": {
+            "lazy": null,
+            "eager": null
+          },
+          "metric_id": 1,
+          "conversions_timeseries": null
+        },
+        {
+          "variants": {
+            "lazy": {
+              "n": 1154,
+              "sum": 834.0,
+              "sum_squares": 848.0
+            },
+            "eager": {
+              "n": 1046,
+              "sum": 792.0,
+              "sum_squares": 806.0
+            }
+          },
+          "inference": {
+            "lazy": null,
+            "eager": null
+          },
+          "metric_id": 2,
+          "conversions_timeseries": null
+        }
+      ],
+      "srm_p_value": null
+    }
+  }
+}

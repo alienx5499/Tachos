@@ -1,0 +1,60 @@
+{
+  "flag": "sv_visualizer_load",
+  "hypothesis": "Loading visualizer eagerly lowers p75 LCP",
+  "environment_label": "production",
+  "generated_at": "2026-11-27T06:40:50Z",
+  "arms": [
+    {
+      "variant": "eager",
+      "exposed": 1045,
+      "page_views": 2202,
+      "measured_views": 1639,
+      "loss_rate": 0.255,
+      "lcp_p75": {
+        "low": 2628.0,
+        "p75": 2688.0,
+        "high": 2736.0
+      },
+      "p75_diff_vs_control": {
+        "low": 440.0,
+        "mid": 512.0,
+        "high": 592.0,
+        "method": "visitor bootstrap, 2000 resamples"
+      }
+    },
+    {
+      "variant": "lazy",
+      "exposed": 1154,
+      "page_views": 2402,
+      "measured_views": 1751,
+      "loss_rate": 0.271,
+      "lcp_p75": {
+        "low": 2120.0,
+        "p75": 2176.0,
+        "high": 2216.0
+      },
+      "p75_diff_vs_control": null
+    }
+  ],
+  "split": {
+    "state": "checked",
+    "p_value": 0.02,
+    "mismatch": false
+  },
+  "loss": {
+    "state": "checked",
+    "p_value": 0.23,
+    "imbalanced": false
+  },
+  "plan": {
+    "state": "too_early",
+    "have_per_arm": 1639,
+    "need_per_arm": 2500,
+    "stop_at": "2026-11-29T09:00:00Z"
+  },
+  "guardrail_p75_regression_ms": 500.0,
+  "health": {
+    "status": "healthy",
+    "reasons": []
+  }
+}
