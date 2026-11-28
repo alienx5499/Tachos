@@ -17,8 +17,6 @@
 
 Built for the WeMakeDevs x Flagsmith Toggle Wars hackathon (2026).
 
-![Rust](https://img.shields.io/badge/Rust-1.98_%282024%29-000000?style=flat-square&logo=rust&logoColor=white) ![axum](https://img.shields.io/badge/axum-0.8-000000?style=flat-square) ![sqlx](https://img.shields.io/badge/sqlx-0.9-000000?style=flat-square) ![ratatui](https://img.shields.io/badge/ratatui-0.30-000000?style=flat-square) ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Bun](https://img.shields.io/badge/Bun-1.3-000000?style=flat-square&logo=bun&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![nginx](https://img.shields.io/badge/nginx-1.27-009639?style=flat-square&logo=nginx&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15.5-4169E1?style=flat-square&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose_v2-2496ED?style=flat-square&logo=docker&logoColor=white) ![Flagsmith](https://img.shields.io/badge/Flagsmith-2.294.0_self--hosted-1f2937?style=flat-square)
-
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ff772f10-5014-4b8d-bb7d-5e0cba32e987"><img src="https://github.com/user-attachments/assets/8cf79f27-1320-4590-b9c2-a679670a4e5a" alt="Built with Flagsmith, Rust, Docker, PostgreSQL, nginx, Bun, TypeScript and Next.js" width="860"></picture></p>
 
 - **Video (2:57, 4K):** https://youtu.be/q75GSgxbXiE
