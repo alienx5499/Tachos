@@ -1,0 +1,24 @@
+╭ ◷▸ tachos ─────────────────────────────────── updated 14:42:38 UTC, 12 s ago ╮
+│ flag sv_visualizer_load  environment production       ✓ Healthy in Flagsmith │
+╰──────────────────────────────────────────────────────────────────────────────╯
+  eager loads slower than lazy by 396 ms at p75
+  +396 ms · 95% interval +332 to +448 ms · resampled by visitor
+  ✓ Planned sample reached: the result may be read
+
+  Hypothesis: Loading the sorting visualizer eagerly lowers p75 LCP on sortvi…
+╭ p75 pa╭ Keys ─────────────────────────────────────── ? or Esc closes ╮rdrail ╮
+│       │ r         ask the guard now                                  │       │
+│       │ ?         open or close this help                            │       │
+│ lazy  │ Esc       close help, or quit                                │─────  │
+│       │ q, Ctrl-C quit                                               │       │
+│ eager │                                                              │─────  │
+│       │ ●         p75 Largest Contentful Paint of the arm            │───┬─  │
+│       │ ━         its 95% interval                                   │       │
+│       │ ┆▶        guardrail: control p75 plus the allowed slowdown   │       │
+╰───────╰──────────────────────────────────────────────────────────────╯───────╯
+╭ Facts ─────────── 3,759 enrolled ╮╭ Checks ──────────────────────────────────╮
+│ arm   measured                   ││ ✓ Split across arms  fine (p = 0.056)    │
+│ eager    2,577 ▕██████▏ plan met ││ ✓ Measurement loss   fine (p = 0.50)     │
+│ lazy     2,712 ▕██████▏ plan met ││                                          │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ q quit   r refresh   ? help                 every 2 s · http://localhost:18180

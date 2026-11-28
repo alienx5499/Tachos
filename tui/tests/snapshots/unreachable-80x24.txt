@@ -1,0 +1,24 @@
+╭ ◌▸ tachos ───────────────────────────────────────────────────────────────────╮
+│ page speed per arm of a Flagsmith experiment                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+                    ◶▸ reading http://localhost:18180/results
+
+               guard unreachable: Connection refused (os error 61)
+                          next try in 8 s, r tries now
+
+
+
+
+
+
+
+
+ q quit   r refresh   ? help   …Connection refused (os error 61) · retry in 8 s
