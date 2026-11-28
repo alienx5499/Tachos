@@ -1,0 +1,10 @@
+
+  ◷▸ tachos doctor  http://localhost:18180
+
+  ✓ Guard reachable        http://localhost:18180/results answered in 3 ms
+  ✓ Report fresh           built 5 s ago (17:12:30 UTC)
+  ✓ Plan state             Planned sample reached: the result may be read
+  ✓ Split and loss checks  split fine (p = 0.056), loss fine (p = 0.50)
+  ✓ Feature Health         Healthy (flag sv_visualizer_load, production)
+
+  all checks pass

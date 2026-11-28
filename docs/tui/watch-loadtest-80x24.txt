@@ -1,0 +1,24 @@
+╭ ◶▸ tachos ──────────────────────────────────── updated 17:12:00 UTC, 4 s ago ╮
+│ flag tachos_demo_layout  environment loadtest       ▶ Unhealthy in Flagsmith │
+╰──────────────────────────────────────────────────────────────────────────────╯
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  LOAD TEST   environment "loadtest": generated traffic, not real visitors    ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  new loads slower than control by 823 ms at p75
+  +823 ms · 95% interval +662 to +983 ms · resampled by visitor
+  ✓ Planned sample reached: the result may be read
+╭ p75 page load by arm ──────────── LCP · ● p75 · ━ 95% interval · ▶ guardrail ╮
+│                             guardrail +500 ms ┃▶                             │
+│                  2,473 ms                     ┆                              │
+│ control  ───────╺━━━━●━━━━────────────────────┆────────────────────────────  │
+│                                               ┆           3,296 ms           │
+│ new      ─────────────────────────────────────┆────────────━━━●━━━━╸───────  │
+│          ──────────────┬──────────────────────┴─┬────────────────────────┬─  │
+│                      2,500                    3,000                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭ Facts ───────────── 800 enrolled ╮╭ Checks ──────────────────────────────────╮
+│ arm     measured                 ││ ✓ Split across arms  fine (p = 1.0)      │
+│ control      954 ▕████▏ plan met ││ ✓ Measurement loss   fine (p = 1.0)      │
+│ new          954 ▕████▏ plan met ││ ▶ new is slower than control by 662 to … │
+╰──────────────────────────────────╯╰──────────────────────────────────────────╯
+ q quit   r refresh   ? help                 every 2 s · http://localhost:18181

@@ -1,0 +1,7 @@
+# Operator write through the MCP server (loadtest only), then revert. Not the agent: run by me with the test harness to prove the write tool works on self-hosted 2.294.0.
+# The script refuses unless the environment key resolves to the environment named loadtest. Feature state 5 = tachos_demo_render in loadtest.
+{"call":"update_environment_feature_state","arguments":{"environment_api_key":"<loadtest client key>","id__path":5,"feature":2,"environment":2,"enabled":false,"multivariate_feature_state_values":[{"id":8,"multivariate_feature_option":3,"percentage_allocation":100},{"id":10,"multivariate_feature_option":4,"percentage_allocation":0}]},"isError":false,"result":{"id":5,"enabled":false,"environment":2,"feature":2}}
+{"reread":"list_project_features","tachos_demo_render_enabled_in_loadtest":false}
+{"call":"update_environment_feature_state","arguments":{"environment_api_key":"<loadtest client key>","id__path":5,"feature":2,"environment":2,"enabled":true,"multivariate_feature_state_values":[{"id":8,"multivariate_feature_option":3,"percentage_allocation":100},{"id":10,"multivariate_feature_option":4,"percentage_allocation":0}]},"isError":false,"result":{"id":5,"enabled":true,"environment":2,"feature":2}}
+{"reread":"list_project_features","tachos_demo_render_enabled_in_loadtest":true}
+# After revert, feature state 5 matched the snapshot taken before the write field for field (enabled, value, multivariate allocations). Production feature states were not touched (updated_at unchanged).

@@ -1,0 +1,6 @@
+PASS  Guard reachable: http://localhost:18180/results answered in 1 ms
+PASS  Report fresh: built 1 s ago (17:12:20 UTC)
+PASS  Plan state: Planned sample reached: the result may be read
+PASS  Split and loss checks: split fine (p = 0.056), loss fine (p = 0.50)
+PASS  Feature Health: Healthy (flag sv_visualizer_load, production)
+OK  all checks pass

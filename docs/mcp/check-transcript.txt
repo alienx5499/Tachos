@@ -1,0 +1,22 @@
+# node deploy/mcp/check.mjs  (2026-11-27T16:56Z, Flagsmith 2.294.0 self-hosted, flagsmith-mcp 2.294.0)
+== Start the server (pinned image, 127.0.0.1 only)
+GET /health -> 200
+
+== No key, no access
+initialize without Authorization -> 401
+
+== Handshake with the organisation key (sent as a header, never stored by the server)
+server: Flagsmith 3.4.11, protocol 2025-06-18
+tools: 54 (31 read-only, 23 write)
+
+== READ: flag state in the "loadtest" environment
+project "tachos", environment "loadtest" (id 2):
+  sv_visualizer_load: enabled=true feature_state_id=3
+  tachos_demo_render: enabled=true feature_state_id=5
+  tachos_demo_layout: enabled=false feature_state_id=8
+
+== GATE: the agent policy asks a human before every write tool
+allow (no prompt): 5 read-only tools
+ask (human yes first): all 23 write tools, including mcp__flagsmith__update_environment_feature_state
+
+PASS

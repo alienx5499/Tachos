@@ -1,0 +1,6 @@
+PASS  Guard reachable: http://localhost:18181/results answered in 2 ms
+PASS  Report fresh: built 6 s ago (17:12:15 UTC)
+PASS  Plan state: Planned sample reached: the result may be read
+PASS  Split and loss checks: split fine (p = 1.0), loss fine (p = 1.0)
+FAIL  Feature Health: Unhealthy: new is slower than control by 662 to 983 ms at p75 (guardrail 500 ms) (flag tachos_demo_layout, loadtest)
+FAILED  1 check failed

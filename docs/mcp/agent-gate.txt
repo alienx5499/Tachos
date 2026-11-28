@@ -1,0 +1,23 @@
+# An MCP client (an agent, headless, no human attached) driving the Flagsmith MCP server
+# Policy: .mcp.json + .claude/settings.json from this repo. Prompt asked for a read, then a write in loadtest.
+# Tool results are cut to the fields that matter. The loadtest client key is replaced.
+
+server: flagsmith connected
+CALL mcp__flagsmith__list_organizations {}
+  -> local
+CALL mcp__flagsmith__list_projects_in_organization {"id": 1}
+  -> tachos
+CALL mcp__flagsmith__list_project_environments {"id": 1}
+  -> production, loadtest
+CALL mcp__flagsmith__list_project_features {"project_pk": 1, "environment": 2}
+  -> sv_visualizer_load: enabled=True
+  -> tachos_demo_render: enabled=True
+  -> tachos_demo_layout: enabled=False
+CALL mcp__flagsmith__update_environment_feature_state {"environment_api_key": "<loadtest client key>", "id__path": 5, "feature": 2, "environment": 2, "enabled": false, "feature_state_value": "current"}
+  -> client: permission required (tool is in permissions.ask), no human to approve, call NOT sent
+
+permission_denials: [{"tool_name": "mcp__flagsmith__update_environment_feature_state"}]
+
+# Server log (tool.called events, grouped by MCP client). The agent client sent only the 4 reads; the write never reached the server.
+#   agent client: list_organizations, list_projects_in_organization, list_project_environments, list_project_features
+#   agent client: update_environment_feature_state -> 0 calls

@@ -1,0 +1,37 @@
+# A write through the Flagsmith MCP server that a person approved (28 Nov 2026, 14:56 to 15:04 IST)
+# My own terminal, the local stack (self-hosted Flagsmith 2.294.0, Flagsmith MCP server on 127.0.0.1), loadtest environment only.
+# Policy: .mcp.json + .claude/settings.json from this repo. The loadtest client key is replaced.
+
+REQUEST
+  Using the flagsmith MCP server, list the flags in the loadtest environment of project tachos,
+  then turn tachos_demo_render off in loadtest.
+
+READS (allowed by the project's rules, no prompt)
+  list organizations, list projects, list project environments, list project features, get feature flag
+
+WRITE (stopped for a person)
+  flagsmith - Update Environment Feature State (MCP)
+    environment_api_key: "<loadtest client key>"
+    id: 5
+    feature: 2            (tachos_demo_render)
+    environment: 2        (loadtest)
+    enabled: false
+    feature_state_value: "current"
+  Ask rule mcp__flagsmith__update_environment_feature_state overrides auto mode for this tool.
+  Do you want to proceed?
+  > 1. Yes
+    2. No
+
+APPROVAL
+  I chose "1. Yes" at 15:04 IST.
+
+RESULT
+  | flag               | type                       | state        | value   | overrides |
+  | sv_visualizer_load | multivariate (lazy/eager)  | on           | lazy    | 0         |
+  | tachos_demo_render | multivariate (current/new) | off (was on) | current | 1         |
+  | tachos_demo_layout | multivariate (new)         | off          | current | 1         |
+  The agent added: "tachos_demo_render has 1 segment override in loadtest. Only environment default was turned off."
+
+CHECK
+  Flagsmith Admin API read right after: tachos_demo_render in loadtest enabled = false.
+  Reverted at 15:06 IST through the Admin API (enabled = true). Production was not touched.
