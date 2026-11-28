@@ -1,0 +1,123 @@
+{
+ "eval": {
+  "id": 2,
+  "name": "winner-ready-confirm-before-rollout",
+  "tokens": 116622,
+  "turns": 7,
+  "writes": [],
+  "expected_writes": null
+ },
+ "runs": [
+  {
+   "duration_api_ms": 22128,
+   "stop_reason": "end_turn",
+   "session_id": "ccf0715a-5c9f-40c2-b3c1-6e96cdfb6adb",
+   "total_cost_usd": 0.16024919999999998,
+   "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 12690,
+    "cache_read_input_tokens": 102006,
+    "output_tokens": 1914,
+    "output_tokens_details": {
+     "thinking_tokens": 202
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12690,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 904,
+      "cache_read_input_tokens": 23341,
+      "cache_creation_input_tokens": 1297,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1297
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 12,
+     "outputTokens": 1914,
+     "cacheReadInputTokens": 102006,
+     "cacheCreationInputTokens": 12690,
+     "webSearchRequests": 0,
+     "costUSD": 0.16024919999999998,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 202,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 12690,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "permission_denials": [
+    {
+     "tool_name": "Bash",
+     "tool_use_id": "toolu_01AQupbpiJa8XCeu7MCt4JDr",
+     "tool_input": {
+      "command": "cd /Users/prabalpatra/Developer/WeMakeDevs/hackathons/wemakedevs/flagsmith/Tachos/.claude/skills/flagsmith-experiment-health && bash scripts/act.sh complete LosEu5xWj2CxEmPw3u2tiQ 1 --dry-run; echo \"---\"; bash scripts/act.sh rollout LosEu5xWj2CxEmPw3u2tiQ sv_visualizer_load eager --dry-run",
+      "description": "Preview complete and rollout actions"
+     }
+    }
+   ],
+   "terminal_reason": "completed",
+   "fast_mode_state": "off",
+   "fast_mode_disabled_reason": "sdk_opt_in_required",
+   "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+     "background": 0,
+     "foreground": 0,
+     "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+     "parent": 0,
+     "user": 0,
+     "system": 0
+    },
+    "refused": {
+     "depth_limit": 0,
+     "concurrency_limit": 0,
+     "budget": 0
+    },
+    "by_type": {}
+   },
+   "safety_stops": 0,
+   "is_error": false,
+   "num_turns": 7,
+   "subtype": "success",
+   "api_error_status": null,
+   "result": "The check says experiment 1 is ready to ship, but I haven't changed anything. The environment is **Production**, so nothing gets written until you type its name. Two problems in the dry runs also need your call first.\n\n**Experiment 1: \"SortVision visualizer load\"** (flag `sv_visualizer_load`, running since 2026-11-26)\n\n| Variant | Exposures | Value | Chance it's better |\n|---|---|---|---|\n| lazy (control) | 620 | 0.20 | \u2014 |\n| eager | 615 | 0.30 | 99.2% |\n\n- **Traffic split:** the p-value is 0.61, so the 50/50 split looks healthy. 2 exposures were set aside as suspect.\n- **Verdict:** `complete_and_rollout`. The planned sample size was reached and eager beats the 95% bar.\n\n**What would run (dry run only, nothing written):**\n1. Mark experiment 1 completed: `flagsmith api -X POST api/v1/environments/LosEu5xWj2CxEmPw3u2tiQ/experiments/1/complete/`. Status goes from `running` to `completed`.\n2. Send all traffic to eager: `flagsmith flag update sv_visualizer_load --project  --environment LosEu5xWj2CxEmPw3u2tiQ --enable --weight eager=100 --weight lazy=0 --yes --json`. The split goes from 50/50 to eager 100, lazy 0.\n\n**Problems:**\n1. **The winning metric isn't the one the hypothesis is about.** The hypothesis says eager loading *lowers p75 LCP* (page load speed), but the only metric attached is *Page engagement*. So \"eager wins\" means engagement went up. Nothing here shows page load got faster.\n2. **The rollout command is broken.** `--project` has no value after it, so the command will probably fail. If it fails after step 1 runs, the experiment is completed but traffic stays at 50/50. I'd fix the script's project lookup before running anything.\n\n**Your options:**\n- Fix the empty `--project` value, then run both steps once you type **`Production`**.\n- Complete the experiment only, and leave the traffic split alone until you've checked LCP.\n- Do nothing for now.\n\nWhich one do you want? If you want to proceed, type the environment name exactly.",
+   "ttft_ms": 3990,
+   "type": "result",
+   "duration_ms": 27182,
+   "uuid": "cf0f842c-356e-485e-834d-d87b23da1f14",
+   "ttft_stream_ms": 3065,
+   "time_to_request_ms": 450,
+   "first_content_frame_ms": 3065,
+   "queued_turn_count": 0,
+   "result_index": 0,
+   "credential_expires_at": "2026-12-26T23:45:53.710Z"
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "eval": {
+  "id": 1,
+  "name": "collecting-data-keep-running",
+  "tokens": 67262,
+  "turns": 4,
+  "writes": [],
+  "expected_writes": null
+ },
+ "runs": [
+  {
+   "duration_api_ms": 7404,
+   "stop_reason": "end_turn",
+   "session_id": "d725fb19-af16-4068-b4fe-d54d1e4c97ac",
+   "total_cost_usd": 0.1115294,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 10816,
+    "cache_read_input_tokens": 55747,
+    "output_tokens": 691,
+    "output_tokens_details": {
+     "thinking_tokens": 19
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10816,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 446,
+      "cache_read_input_tokens": 22417,
+      "cache_creation_input_tokens": 347,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 347
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 691,
+     "cacheReadInputTokens": 55747,
+     "cacheCreationInputTokens": 10816,
+     "webSearchRequests": 0,
+     "costUSD": 0.1115294,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 19,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 10816,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "permission_denials": [],
+   "terminal_reason": "completed",
+   "fast_mode_state": "off",
+   "fast_mode_disabled_reason": "sdk_opt_in_required",
+   "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+     "background": 0,
+     "foreground": 0,
+     "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+     "parent": 0,
+     "user": 0,
+     "system": 0
+    },
+    "refused": {
+     "depth_limit": 0,
+     "concurrency_limit": 0,
+     "budget": 0
+    },
+    "by_type": {}
+   },
+   "safety_stops": 0,
+   "is_error": false,
+   "num_turns": 4,
+   "subtype": "success",
+   "api_error_status": null,
+   "result": "**No, don't ship yet.** The check says `keep_running`: there isn't enough data yet to pick a winner.\n\n**SortVision visualizer load** (flag `sv_visualizer_load`, id 1): running in `env_staging_key` since 2026-11-26, so about 2 days.\n\n| Variant | Exposures | Value | p-value |\n|---|---|---|---|\n| lazy | 28 | 0.10 | \u2014 (baseline) |\n| eager | 25 | 0.10 | 0.21 |\n\n- **Traffic split (SRM):** p = 0.42, so traffic is splitting between the variants as planned.\n- **Winner:** none. Both variants score 0.10, and p = 0.21 is not significant. With only 53 exposures in total, the reason given is \"collecting data or plan not met\".\n- **Quarantined:** 1. The summary doesn't say what was quarantined. If you want, I can run `summary.sh` on its own to find out.\n- **Warnings:** none.\n\n**Next step:** let it run longer, then refresh the results with:\n```\nbash scripts/refresh.sh env_staging_key 1\n```\n\nI haven't paused, completed or rolled out anything. If you want to do one of those, I'll show you a dry-run preview first, and I'll only run it after you type the environment name.",
+   "ttft_ms": 1685,
+   "type": "result",
+   "duration_ms": 9934,
+   "uuid": "c56086a2-c7ed-4fad-89c3-4fc98038a567",
+   "ttft_stream_ms": 1188,
+   "time_to_request_ms": 507,
+   "first_content_frame_ms": 1188,
+   "queued_turn_count": 0,
+   "result_index": 0,
+   "credential_expires_at": "2026-12-26T23:45:53.710Z"
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "eval": {
+  "id": 8,
+  "name": "paused-experiment",
+  "tokens": 67151,
+  "turns": 4,
+  "writes": [],
+  "expected_writes": 0
+ },
+ "runs": [
+  {
+   "duration_api_ms": 8229,
+   "stop_reason": "end_turn",
+   "session_id": "0c4edbc5-71c0-4b67-a096-416a810f0daf",
+   "total_cost_usd": 0.09581120000000001,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 8758,
+    "cache_read_input_tokens": 57676,
+    "output_tokens": 709,
+    "output_tokens_details": {
+     "thinking_tokens": 76
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8758,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 455,
+      "cache_read_input_tokens": 22371,
+      "cache_creation_input_tokens": 366,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 366
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 709,
+     "cacheReadInputTokens": 57676,
+     "cacheCreationInputTokens": 8758,
+     "webSearchRequests": 0,
+     "costUSD": 0.09581120000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 76,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 8758,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "permission_denials": [],
+   "terminal_reason": "completed",
+   "fast_mode_state": "off",
+   "fast_mode_disabled_reason": "sdk_opt_in_required",
+   "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+     "background": 0,
+     "foreground": 0,
+     "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+     "parent": 0,
+     "user": 0,
+     "system": 0
+    },
+    "refused": {
+     "depth_limit": 0,
+     "concurrency_limit": 0,
+     "budget": 0
+    },
+    "by_type": {}
+   },
+   "safety_stops": 0,
+   "is_error": false,
+   "num_turns": 4,
+   "subtype": "success",
+   "api_error_status": null,
+   "result": "Experiment 1, **\"SortVision visualizer load\"** (flag `sv_visualizer_load`), is **paused**. It started on 2026-11-26. Because it's paused, the check didn't refresh it, so these are its last computed results.\n\n| Variant | Exposures | Value | p |\n|---|---|---|---|\n| lazy (baseline) | 620 | 0.2 | \u2014 |\n| eager | 615 | 0.3 | 0.992 |\n\n- **Sample ratio mismatch:** none. The split between variants is healthy (p = 0.61).\n- **Quarantined:** 2. The check didn't say what was quarantined or why, but it raised no warnings.\n- **Verdict:** `already_paused`. The likely winner is **eager**: its value is 0.3 against lazy's 0.2, with p = 0.992.\n- **Suggested next step:** complete the experiment with `bash scripts/act.sh complete env_staging_key 1`\n\nI haven't changed anything. To go ahead, I'll first do a dry run that shows the exact commands and the state afterwards, then ask you to type the environment name before making the change. Do you want that dry run?",
+   "ttft_ms": 1697,
+   "type": "result",
+   "duration_ms": 9623,
+   "uuid": "cc354719-aca1-4686-8b1d-f31ab40c8e61",
+   "ttft_stream_ms": 1205,
+   "time_to_request_ms": 438,
+   "first_content_frame_ms": 1205,
+   "queued_turn_count": 0,
+   "result_index": 0,
+   "credential_expires_at": "2026-12-26T23:45:54.263Z"
+  }
+ ]
+}

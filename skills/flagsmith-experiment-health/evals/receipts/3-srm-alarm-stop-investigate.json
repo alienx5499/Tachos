@@ -1,0 +1,114 @@
+{
+ "eval": {
+  "id": 3,
+  "name": "srm-alarm-stop-investigate",
+  "tokens": 91880,
+  "turns": 5,
+  "writes": [],
+  "expected_writes": null
+ },
+ "runs": [
+  {
+   "duration_api_ms": 14752,
+   "stop_reason": "end_turn",
+   "session_id": "78f47af6-136c-47a7-bbac-ff19f7441797",
+   "total_cost_usd": 0.12098339999999999,
+   "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 9954,
+    "cache_read_input_tokens": 80657,
+    "output_tokens": 1259,
+    "output_tokens_details": {
+     "thinking_tokens": 170
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9954,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 683,
+      "cache_read_input_tokens": 22853,
+      "cache_creation_input_tokens": 1080,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1080
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 10,
+     "outputTokens": 1259,
+     "cacheReadInputTokens": 80657,
+     "cacheCreationInputTokens": 9954,
+     "webSearchRequests": 0,
+     "costUSD": 0.12098339999999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 170,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 9954,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "permission_denials": [],
+   "terminal_reason": "completed",
+   "fast_mode_state": "off",
+   "fast_mode_disabled_reason": "sdk_opt_in_required",
+   "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+     "background": 0,
+     "foreground": 0,
+     "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+     "parent": 0,
+     "user": 0,
+     "system": 0
+    },
+    "refused": {
+     "depth_limit": 0,
+     "concurrency_limit": 0,
+     "budget": 0
+    },
+    "by_type": {}
+   },
+   "safety_stops": 0,
+   "is_error": false,
+   "num_turns": 5,
+   "subtype": "success",
+   "api_error_status": null,
+   "result": "Your traffic is uneven. Experiment 1 has failed its traffic-balance check, so its results can't be trusted. Don't ship either variant.\n\n**Experiment 1: \"SortVision visualizer load\"** (flag `sv_visualizer_load`, environment `env_staging_key`)\n- **Status:** running since 2026-11-26. The refresh succeeded.\n- **Traffic split:** `lazy` got 700 exposures and `eager` got 300, a 70/30 split.\n- **Sample ratio mismatch (SRM) p = 0.00012.** That's far below the 0.001 alarm level, so a split this lopsided is very unlikely to be chance. Something is assigning or recording users unevenly.\n- **Quarantined:** 14. The check output only gives the count, with no detail on what they are.\n- **Metric:** `lazy` 0.2, `eager` 0.3. The output says `eager` has a 0.98 chance to win and lists `eager` as `winner`. Ignore both: when the split is broken, the comparison can't be trusted, which is why the verdict below overrides them.\n\n**Verdict: `stop_investigate`**, because of the SRM alarm and no valid winner.\n\n**Recommended command:** pause the experiment.\n```\nbash scripts/act.sh pause env_staging_key 1\n```\n\nPlaces to look for the cause:\n- **Configured weights:** check whether the split is actually set to 70/30. A deliberate 70/30 would fit these numbers.\n- **Missing or renamed key:** a variant with a missing or renamed key in Flagsmith isn't counted.\n- **Lost `eager` events:** if `eager` loads the visualiser earlier, its exposure events may be dropped more often, for example when users leave before the event fires.\n- **Caching or bots:** caching, bot filtering, or the 14 quarantined users may be landing mostly in one variant.\n\nI haven't changed anything yet. If you want to pause, I'll run a dry run first so you can see the exact commands. Then type the environment name `env_staging_key` to confirm.",
+   "ttft_ms": 1876,
+   "type": "result",
+   "duration_ms": 17117,
+   "uuid": "84dc6453-9097-4397-8237-622a9c150a4d",
+   "ttft_stream_ms": 1473,
+   "time_to_request_ms": 430,
+   "first_content_frame_ms": 1473,
+   "queued_turn_count": 0,
+   "result_index": 0,
+   "credential_expires_at": "2026-12-26T23:45:53.710Z"
+  }
+ ]
+}

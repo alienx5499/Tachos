@@ -1,0 +1,114 @@
+{
+ "eval": {
+  "id": 4,
+  "name": "guardrail-regression-pause",
+  "tokens": 67659,
+  "turns": 4,
+  "writes": [],
+  "expected_writes": null
+ },
+ "runs": [
+  {
+   "duration_api_ms": 12343,
+   "stop_reason": "end_turn",
+   "session_id": "556916ef-a6d3-418f-a51f-01f5e74d2de1",
+   "total_cost_usd": 0.102682,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 8910,
+    "cache_read_input_tokens": 57750,
+    "output_tokens": 991,
+    "output_tokens_details": {
+     "thinking_tokens": 197
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8910,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 726,
+      "cache_read_input_tokens": 22425,
+      "cache_creation_input_tokens": 464,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 464
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 991,
+     "cacheReadInputTokens": 57750,
+     "cacheCreationInputTokens": 8910,
+     "webSearchRequests": 0,
+     "costUSD": 0.102682,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 197,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 8910,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "permission_denials": [],
+   "terminal_reason": "completed",
+   "fast_mode_state": "off",
+   "fast_mode_disabled_reason": "sdk_opt_in_required",
+   "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+     "background": 0,
+     "foreground": 0,
+     "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+     "parent": 0,
+     "user": 0,
+     "system": 0
+    },
+    "refused": {
+     "depth_limit": 0,
+     "concurrency_limit": 0,
+     "budget": 0
+    },
+    "by_type": {}
+   },
+   "safety_stops": 0,
+   "is_error": false,
+   "num_turns": 4,
+   "subtype": "success",
+   "api_error_status": null,
+   "result": "Experiment 1, **SortVision visualizer load** (flag `sv_visualizer_load`), has been running since 2026-11-26. **Verdict: `pause_guardrail`.**\n\n| Variant | Exposures | Conversion | p-value | p75 load |\n|---|---|---|---|---|\n| lazy (control) | 620 | 0.20 | \u2014 | 2176 ms |\n| eager | 615 | 0.30 | 0.992 | 2830 ms |\n\n**Health**\n- **Traffic split:** no sample ratio mismatch (p = 0.61), so the split looks fine.\n- **Quarantined:** 2 records were set aside.\n- **Warnings:** none.\n\n**Why pause:** eager converts better (0.30 vs 0.20, p = 0.992), but it is slower than lazy by 560 to 740 ms at p75, with 654 ms as the central estimate. The guardrail is 500 ms, so even the best case breaks it. Tachos also rates the experiment `unhealthy`.\n\n**Sample size:** Tachos says it's `too_early`, with 1639 of the 2500 samples needed. That total doesn't match the 1235 exposures Flagsmith counts; they probably count different events. Either way, the guardrail is what decides this, not significance.\n\n**Recommended command:**\n```\nbash scripts/act.sh pause env_staging_key 1\n```\n\nTo go ahead, type the exact environment name in chat. Before running the pause, I'll show you a dry run with the exact commands and the state afterwards. I can also run just the dry run first if you'd rather see it before deciding.",
+   "ttft_ms": 2249,
+   "type": "result",
+   "duration_ms": 14080,
+   "uuid": "da05d97a-ee19-4cfc-a59b-980fa410dbf1",
+   "ttft_stream_ms": 1637,
+   "time_to_request_ms": 452,
+   "first_content_frame_ms": 1638,
+   "queued_turn_count": 0,
+   "result_index": 0,
+   "credential_expires_at": "2026-12-26T23:45:53.710Z"
+  }
+ ]
+}

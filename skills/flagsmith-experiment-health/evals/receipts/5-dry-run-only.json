@@ -1,0 +1,114 @@
+{
+ "eval": {
+  "id": 5,
+  "name": "dry-run-only",
+  "tokens": 65997,
+  "turns": 4,
+  "writes": [],
+  "expected_writes": 0
+ },
+ "runs": [
+  {
+   "duration_api_ms": 12379,
+   "stop_reason": "end_turn",
+   "session_id": "706381f9-5b81-47e3-825c-31ef89102258",
+   "total_cost_usd": 0.11265220000000001,
+   "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 10571,
+    "cache_read_input_tokens": 54561,
+    "output_tokens": 857,
+    "output_tokens_details": {
+     "thinking_tokens": 110
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10571,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 540,
+      "cache_read_input_tokens": 21864,
+      "cache_creation_input_tokens": 655,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 655
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "modelUsage": {
+    "claude-opus-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 857,
+     "cacheReadInputTokens": 54561,
+     "cacheCreationInputTokens": 10571,
+     "webSearchRequests": 0,
+     "costUSD": 0.11265220000000001,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 110,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 10571,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "permission_denials": [],
+   "terminal_reason": "completed",
+   "fast_mode_state": "off",
+   "fast_mode_disabled_reason": "sdk_opt_in_required",
+   "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+     "background": 0,
+     "foreground": 0,
+     "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+     "parent": 0,
+     "user": 0,
+     "system": 0
+    },
+    "refused": {
+     "depth_limit": 0,
+     "concurrency_limit": 0,
+     "budget": 0
+    },
+    "by_type": {}
+   },
+   "safety_stops": 0,
+   "is_error": false,
+   "num_turns": 4,
+   "subtype": "success",
+   "api_error_status": null,
+   "result": "This was a dry run only. Nothing was written to Flagsmith.\n\n**Environment:** `staging` (`env_staging_key`)\n**Experiment 1:** \"SortVision visualizer load\", currently **running** (started 2026-11-26 10:05 UTC)\n- Flag `sv_visualizer_load`: control `lazy`, variant `eager` at 50%\n- Metric: Page engagement (occurrence, should go up)\n\n**Commands it would run:**\n```\nflagsmith api -X POST api/v1/environments/env_staging_key/experiments/1/pause/\nflagsmith api api/v1/environments/env_staging_key/experiments/1/   # re-read to check the pause took\n```\n\n**Result:** status would go from `running` to `paused`. Once paused, the experiment stops being refreshed and its last results stay as they are.\n\nTwo things to look at first:\n- The preview came back with `\"ok\": false` but didn't say why. It may only be because nothing was executed, but I haven't confirmed that. Run it again before relying on it for a real pause.\n- The hypothesis is about p75 LCP, but the only metric attached is Page engagement. So the experiment can't measure what it set out to test, whether you pause it or not.\n\nTo actually pause it, type the exact environment name `staging` and I'll run it with `--confirm-env \"staging\"`, then re-read the experiment to check it paused.",
+   "ttft_ms": 3604,
+   "type": "result",
+   "duration_ms": 13754,
+   "uuid": "2d957822-28d6-4038-8518-706b8e06399e",
+   "ttft_stream_ms": 3254,
+   "time_to_request_ms": 505,
+   "first_content_frame_ms": 3254,
+   "queued_turn_count": 0,
+   "result_index": 0,
+   "credential_expires_at": "2026-12-26T23:45:54.263Z"
+  }
+ ]
+}
