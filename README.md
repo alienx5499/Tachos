@@ -20,7 +20,7 @@ Built for the WeMakeDevs x Flagsmith Toggle Wars hackathon (2026).
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/d243741e-28f8-45be-bae7-4656b0863c8b"><img src="https://github.com/user-attachments/assets/7a68f373-eb3e-4d8a-b9ab-f1e12be0e9df" alt="Built with Flagsmith, Rust, Docker, PostgreSQL, nginx, Bun, TypeScript and Next.js" width="860"></picture></p>
 
 - **Video (2:57, 4K):** https://youtu.be/q75GSgxbXiE
-- **Results page:** served locally by the guard at http://localhost:8081/ after `./deploy/demo.sh`
+- **Results viewer:** https://trytachos.vercel.app (saved reports from the closed SortVision run and the load test; run `./deploy/demo.sh` for the live local guard at http://localhost:8081/)
 - **Repo:** https://github.com/alienx5499/Tachos
 
 https://github.com/user-attachments/assets/96954eb2-edf1-450c-a8c7-f65d5d6013f4
@@ -45,7 +45,7 @@ Video: [0:00](https://youtu.be/q75GSgxbXiE?t=0) 396 ms slower, and my bet was wr
 
 The final SortVision reading (27 Nov 2026, 14:42 UTC, [results](#measured-the-sortvision-experiment), [1:02 in the video](https://youtu.be/q75GSgxbXiE?t=62)): 3,759 visitors to sortvision.com enrolled, eager's p75 LCP was 2,428 ms against lazy's 2,032 ms, and the difference interval (+332 to +448 ms) sits under the 500 ms guardrail, so the guard stayed Healthy. Both arms passed the planned 2,500 measured page views.
 
-The experiment is closed, so there is no live app. One command from a fresh clone brings the whole stack up on your machine with simulated traffic. It takes about a minute: on 28 Nov a fresh project went from start to an Unhealthy verdict in 65 s on my machine with Docker's build cache warm, and 97 s when the images were built in the same run. The film shows 66 s for its own run. You need Docker with Compose v2, Node 20 or newer, and `openssl`.
+The SortVision experiment is closed, so [the hosted viewer](https://trytachos.vercel.app) lets you read both saved reports in a browser without running Docker. One command from a fresh clone still brings the whole self-hosted stack up on your machine with simulated traffic. It takes about a minute: on 28 Nov a fresh project went from start to an Unhealthy verdict in 65 s on my machine with Docker's build cache warm, and 97 s when the images were built in the same run. The film shows 66 s for its own run. You need Docker with Compose v2, Node 20 or newer, and `openssl`.
 
 1. Run `./deploy/demo.sh` from the repo root. It starts self-hosted Flagsmith 2.294.0, sends 400 simulated visitors per arm (the `new` arm is 800 ms slower on purpose) and waits until the guard reports Unhealthy. What it does step by step is in [Run locally](#run-locally).
 2. Open http://localhost:8081/. The results page shows each arm's p75 LCP with its interval, the difference, the plan state and the health checks, and labels the run as a load test.
