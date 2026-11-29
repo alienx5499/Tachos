@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ea410da9-2958-4ffd-a218-c794af4e5489">
-    <img src="https://github.com/user-attachments/assets/99595edc-e339-482f-9e2e-588d6189f91e" alt="Tachos logo: a stopwatch with a red flag on its crown" width="120">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e2e9005f-1e20-4733-b22c-b8e51732a75e">
+    <img src="https://github.com/user-attachments/assets/aa750b8c-088b-43b0-970f-79a743c1640a" alt="Tachos logo: a stopwatch with a red flag on its crown" width="120">
   </picture>
   <br>
   Tachos
@@ -11,19 +11,19 @@
 
 <p align="center"><a href="https://github.com/alienx5499/Tachos/actions/workflows/ci.yml"><img src="https://github.com/alienx5499/Tachos/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c8102e?style=flat-square" alt="MIT license"></a></p>
 
-![Tachos: every arm of a Flagsmith experiment, timed. An empty signal box stands beside a road that forks in two, and both lanes run toward a stopwatch on a stone tower](https://github.com/user-attachments/assets/56e8fabc-e5a9-44f1-b6d0-842da4e03420)
+![Tachos: every arm of a Flagsmith experiment, timed. An empty signal box stands beside a road that forks in two, and both lanes run toward a stopwatch on a stone tower](https://github.com/user-attachments/assets/fb082b4a-5abc-4270-91b4-30bbfd1c2c47)
 
 **Tachos tells you when one arm of a Flagsmith experiment makes your page slower. A small browser package sends Core Web Vitals into self-hosted Flagsmith as experiment events, and a Rust guard reads them from Flagsmith's own event table, reports p75 LCP per arm with an honest interval and flags a slow variant in Feature Health. An Agent Skill turns the verdict into a pause or rollout that a human approves, and Flagsmith's own MCP server lets an agent read flags and change them only after a person says yes. On sortvision.com it found the eager variant 396 ms slower than lazy at p75.**
 
 Built for the WeMakeDevs x Flagsmith Toggle Wars hackathon (2026).
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/d243741e-28f8-45be-bae7-4656b0863c8b"><img src="https://github.com/user-attachments/assets/7a68f373-eb3e-4d8a-b9ab-f1e12be0e9df" alt="Built with Flagsmith, Rust, Docker, PostgreSQL, nginx, Bun, TypeScript and Next.js" width="860"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/9857e86f-0ee4-4720-b3be-b15614f47ec7"><img src="https://github.com/user-attachments/assets/c5d9184d-1cef-4700-8bcc-e0b175b9b0a6" alt="Built with Flagsmith, Rust, Docker, PostgreSQL, nginx, Bun, TypeScript and Next.js" width="860"></picture></p>
 
 - **Video (2:57, 4K):** https://youtu.be/q75GSgxbXiE
 - **Results viewer:** https://trytachos.vercel.app (saved reports from the closed SortVision run and the load test; run `./deploy/demo.sh` for the live local guard at http://localhost:8081/)
 - **Repo:** https://github.com/alienx5499/Tachos
 
-https://github.com/user-attachments/assets/96954eb2-edf1-450c-a8c7-f65d5d6013f4
+https://github.com/user-attachments/assets/ef457aac-8701-414e-a129-2ddf727f9b67
 
 The load test runs on simulated traffic and is labelled as simulated everywhere it shows. The SortVision experiment is closed and its public tunnel is off.
 
@@ -41,7 +41,7 @@ The load test runs on simulated traffic and is labelled as simulated everywhere 
 Video: [0:00](https://youtu.be/q75GSgxbXiE?t=0) 396 ms slower, and my bet was wrong · [0:19](https://youtu.be/q75GSgxbXiE?t=19) why averages hide slow pages · [0:35](https://youtu.be/q75GSgxbXiE?t=35) how it works · [0:51](https://youtu.be/q75GSgxbXiE?t=51) SortVision · [1:02](https://youtu.be/q75GSgxbXiE?t=62) the real experiment · [1:29](https://youtu.be/q75GSgxbXiE?t=89) load test and the Unhealthy flag · [1:49](https://youtu.be/q75GSgxbXiE?t=109) terminal app · [2:01](https://youtu.be/q75GSgxbXiE?t=121) the skill and its token counts · [2:19](https://youtu.be/q75GSgxbXiE?t=139) MCP approval · [2:29](https://youtu.be/q75GSgxbXiE?t=149) self-hosted in Docker.
 
 
-<p align="center"><a href="https://github.com/user-attachments/assets/69aee97f-34b8-4953-817c-8972503c27f9"><img src="https://github.com/user-attachments/assets/69aee97f-34b8-4953-817c-8972503c27f9" alt="Tachos results page for the SortVision experiment: eager's p75 LCP above lazy's, the difference interval, the plan state and the health checks" width="640"></a></p>
+<p align="center"><a href="https://github.com/user-attachments/assets/61cf6c02-2226-4f56-9a42-9b03d2fa48b8"><img src="https://github.com/user-attachments/assets/61cf6c02-2226-4f56-9a42-9b03d2fa48b8" alt="Tachos results page for the SortVision experiment: eager's p75 LCP above lazy's, the difference interval, the plan state and the health checks" width="640"></a></p>
 
 The final SortVision reading (27 Nov 2026, 14:42 UTC, [results](#measured-the-sortvision-experiment), [1:02 in the video](https://youtu.be/q75GSgxbXiE?t=62)): 3,759 visitors to sortvision.com enrolled, eager's p75 LCP was 2,428 ms against lazy's 2,032 ms, and the difference interval (+332 to +448 ms) sits under the 500 ms guardrail, so the guard stayed Healthy. Both arms passed the planned 2,500 measured page views.
 
@@ -77,7 +77,7 @@ Stop everything with `docker compose --profile demo down` from `deploy/`. CI run
 
 ## The problem
 
-![A straight road runs toward a far gate, and a wide band of sand has drifted across it, so everyone on that stretch slows down](https://github.com/user-attachments/assets/4f51ee9c-3aa3-42d2-9773-5c09bf6337db)
+![A straight road runs toward a far gate, and a wide band of sand has drifted across it, so everyone on that stretch slows down](https://github.com/user-attachments/assets/a72c29b0-f132-436c-83bf-d23ac682838c)
 
 A change that wins on its metric can still make the page slower for the people who see it. Flagsmith Experimentation compares variants on a metric's mean per user. Page speed does not fit that well: the slow tail is what people feel, so p75 is the usual measure, and page loads from the same visitor move together (a slow phone is slow on every page). Treat each page view as independent and the interval comes out too narrow, so you see differences that are not there.
 
@@ -85,7 +85,7 @@ Lost readings matter too. A visitor who leaves before the browser reports LCP se
 
 ## What it does
 
-![How Tachos works in six steps: visitors arrive, a flag splits visitors, each page load is timed, the arms are compared at p75, the slower arm is flagged, and it shows as Unhealthy in Flagsmith](https://github.com/user-attachments/assets/e2dcf7c5-a28a-4703-8e91-b8d14a640fbb)
+![How Tachos works in six steps: visitors arrive, a flag splits visitors, each page load is timed, the arms are compared at p75, the slower arm is flagged, and it shows as Unhealthy in Flagsmith](https://github.com/user-attachments/assets/60f82882-7deb-4bff-a566-ddd90aef8b4e)
 
 1. The collector, [`packages/tachos`](packages/tachos), sits on top of the Flagsmith JS SDK (12.5 or newer) and `web-vitals` 5 or 6. On each page view it sends a `page_view` event. When the page is hidden it sends the `$flag_exposure` event and the vitals (`lcp_ms`, `cls`, `fcp_ms`, `ttfb_ms`) in one batch, so a measurement never arrives without its exposure. It skips automated browsers and back/forward-cache restores, and only measures visitors Flagsmith actually enrolled. Its own code is under 2 KB gzipped, and a test enforces that.
 2. The edge, [`deploy/edge/nginx.conf`](deploy/edge/nginx.conf), is the only public door. It passes `/api/v1/flags`, `/api/v1/identities`, `/api/v1/analytics/flags` and `/api/v1/events`, and returns 404 for everything else. The dashboard, admin API and docs stay on 127.0.0.1. It rate-limits per visitor (300 requests a second with a burst of 600, keyed on the Cloudflare visitor IP when behind a tunnel) and caps request bodies at 64 KB.
@@ -125,7 +125,7 @@ The results page for this reading is the screenshot in [For judges](#for-judges-
 
 Flagsmith's own Experimentation page agrees: 3,760 users enrolled (eager 1,821, lazy 1,939), with eager's mean LCP higher than lazy's.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/e5d9289f-45ef-43f0-a116-c0651e6267ba" alt="Flagsmith Experimentation results for the SortVision experiment" width="720"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/a596cc0d-4f8e-4270-b0cc-5b8e779c3bf1" alt="Flagsmith Experimentation results for the SortVision experiment" width="720"></p>
 
 Flagsmith's Control row is empty on this experiment. Flagsmith treats the flag's default value as control and records it under the reserved key `control`. Here I served both `lazy` and `eager` as multivariate options, so nobody landed on the default. I rebuilt the load-test flag the Flagsmith way (control is the default value, one option for `new`), and that experiment shows both rows.
 
@@ -135,15 +135,15 @@ Result: the guard marks the `new` arm Unhealthy with the reason "new is slower t
 
 This is the traffic from `demo.sh`: generated visitors, every identifier prefixed `sim-` and every event marked `"simulated": true`, in a separate `loadtest` environment. The results page labels it as a load test.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/8c5819b3-98a8-4e3a-8817-502c9790333e" alt="Tachos results page for the load test, labelled as a load test, with the new arm marked Unhealthy" width="720"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/4c530e38-c4f7-4a9c-a14d-2e9cba552fc0" alt="Tachos results page for the load test, labelled as a load test, with the new arm marked Unhealthy" width="720"></p>
 
 The guard posts that to Flagsmith's Feature Health webhook provider. Flagsmith records an Unhealthy event on the flag, with a link back to the results, and tags the flag.
 
-![Flagsmith Feature Health showing the Unhealthy event on the load-test flag](https://github.com/user-attachments/assets/779c7f9e-3543-4575-b7f1-ec8debebd3bd)
+![Flagsmith Feature Health showing the Unhealthy event on the load-test flag](https://github.com/user-attachments/assets/245ea161-d1d4-4b96-b332-8198f0daff8d)
 
 Flagsmith's own analysis of the same data picks Control as the winner with over 99% probability. The skill then paused the experiment and rolled out control, each step only after I typed the environment name, and after each write it re-read the state from Flagsmith and confirmed it matched.
 
-<p align="center"><img src="https://github.com/user-attachments/assets/3a0a1d8d-9211-45a4-87a1-4806b8290525" alt="Flagsmith Experimentation results for the load test, with Control as the winner" width="720"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/1ed9da22-b1ff-48de-9d7d-5d1be47514f8" alt="Flagsmith Experimentation results for the load test, with Control as the winner" width="720"></p>
 
 ### Measured: the A/A false-alarm check
 
@@ -192,7 +192,7 @@ The skill has 10 eval cases in [`evals/evals.json`](skills/flagsmith-experiment-
 
 ## Why a slower arm cannot ship unnoticed
 
-![Slower? Switched off. The signal box looks over the fork, and the slow lane is covered in sand on its way to the stopwatch tower](https://github.com/user-attachments/assets/9327c8d1-8a83-470e-a2cd-cacfefe71eb9)
+![Slower? Switched off. The signal box looks over the fork, and the slow lane is covered in sand on its way to the stopwatch tower](https://github.com/user-attachments/assets/213e2903-0c8f-4220-837e-3b8b1c4c1c20)
 
 - The guard reads Flagsmith's own data. It connects with a read-only Postgres role that can only `SELECT` from `experimentation_sdkexperimentationevent`, the table where self-hosted Flagsmith stores experiment events. There is no second pipeline that could drift from what Flagsmith saw.
 - Exposures are counted the way Flagsmith counts them. An identity seen with two variants is quarantined, and only LCP sent after an identity's first exposure counts.
@@ -348,11 +348,11 @@ cd tui && cargo build --release
 
 When `watch` starts, a stopwatch draws itself in, then the name wipes in under it with a mirrored reflection (any key skips it, `--no-splash` turns it off):
 
-<img width="3024" height="1826" alt="first" src="https://github.com/user-attachments/assets/2c59b8c1-b2fd-46fb-8e9d-8423cbc4a9f6" />
+<img width="3024" height="1826" alt="first" src="https://github.com/user-attachments/assets/8b1976ed-079c-4fd6-9d1c-372b8b6151f3" />
 
 Then the load test as `watch` shows it:
 
-<img width="3024" height="1826" alt="second" src="https://github.com/user-attachments/assets/8d2491eb-f06e-453a-b4ee-6c78c8e5ba9d" />
+<img width="3024" height="1826" alt="second" src="https://github.com/user-attachments/assets/b3e5d3fd-0092-45f2-a0d2-8daddcc65d39" />
 
 `watch` polls every 2 seconds (`--every` changes it) and backs off up to 30 seconds while the guard is down. It shows the flag and environment, a LOAD TEST banner when the environment is not production, the headline in plain words (a clear difference only when the 95% interval excludes zero), each arm's p75 and interval on one millisecond axis with the guardrail, measured visitors per arm against the plan, the split and loss checks with their p-values, and the Feature Health state the guard posted to Flagsmith. Keys: `q` quits, `r` refreshes, `?` shows help. It fits an 80x24 terminal, redraws only the cells that change, and respects `NO_COLOR`.
 
@@ -362,7 +362,7 @@ The splash lettering is based on the TheDraw font Twisted Blue, via patorjk.com 
 
 ## Project layout
 
-![Tachos architecture inside one Docker Compose fence: sortvision.com (Next.js) sends events through the collector and the nginx edge, which passes SDK paths only, to self-hosted Flagsmith; Flagsmith stores them in Postgres; the Rust guard reads Flagsmith's event table, feeds the Tachos results page and reports Feature Health back to Flagsmith; the Flagsmith MCP server gives agents access to Flagsmith](https://github.com/user-attachments/assets/5507d132-2b0b-40de-9f0e-05b027c056d1)
+![Tachos architecture inside one Docker Compose fence: sortvision.com (Next.js) sends events through the collector and the nginx edge, which passes SDK paths only, to self-hosted Flagsmith; Flagsmith stores them in Postgres; the Rust guard reads Flagsmith's event table, feeds the Tachos results page and reports Feature Health back to Flagsmith; the Flagsmith MCP server gives agents access to Flagsmith](https://github.com/user-attachments/assets/323b9cd0-a2be-467b-ad7a-17b3233cee49)
 
 | Folder                               | What it holds                                                                                                  |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
